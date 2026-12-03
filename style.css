@@ -1138,6 +1138,31 @@ html {
     transform: translateY(-1px);
 }
 
+/* คำที่เลือกแล้ว: พื้นสีม่วง + เลขลำดับที่แตะ */
+.keyword-badge.selected {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(99, 102, 241, 0.3);
+    border-color: var(--accent-primary);
+    color: #fff;
+    box-shadow: 0 0 10px rgba(99, 102, 241, 0.35);
+}
+
+.keyword-badge.selected::before {
+    content: attr(data-order);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 16px;
+    height: 16px;
+    border-radius: 8px;
+    background: var(--accent-primary);
+    font-size: 0.7rem;
+    font-weight: 700;
+    line-height: 1;
+}
+
 /* Item Type Selection Buttons */
 .item-type-group {
     display: flex;

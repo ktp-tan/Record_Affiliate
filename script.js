@@ -151,6 +151,8 @@
         // Input change -> update submit button
         dom.clipLink.addEventListener('input', updateSubmitButton);
         dom.shopLink.addEventListener('input', updateSubmitButton);
+        // พิมพ์แก้ชื่อเอง -> ยกเลิกไฮไลต์คำที่เลือกไว้ (ชื่อในช่องเป็นของผู้ใช้แล้ว)
+        dom.prodName.addEventListener('input', clearKeywordSelection);
 
         // Item Type selection buttons (No Cut, Blur TH, No Re-dub)
         const typeButtons = [dom.btnTypeNoCut, dom.btnTypeHighComs, dom.btnTypeNoRedub];
@@ -672,21 +674,51 @@
         return keywords.slice(0, 5); // Return up to 5 suggested keywords
     }
 
+    // เลือกได้หลายคำ: แตะเพื่อเลือก/ยกเลิก ชื่อสินค้าจะเรียงตามลำดับที่แตะ ถ้ายกเลิกหมดจะกลับเป็นชื่อเต็ม
+    let keywordFullTitle = '';
+    let selectedKeywords = [];
+
+    function syncKeywordBadges() {
+        const container = document.getElementById('keywordSuggestions');
+        if (!container) return;
+        container.querySelectorAll('.keyword-badge').forEach(badge => {
+            const order = selectedKeywords.indexOf(badge.dataset.keyword);
+            badge.classList.toggle('selected', order !== -1);
+            badge.dataset.order = order !== -1 ? String(order + 1) : '';
+        });
+    }
+
+    function clearKeywordSelection() {
+        if (selectedKeywords.length === 0) return;
+        selectedKeywords = [];
+        syncKeywordBadges();
+    }
+
     function renderKeywordSuggestions(title) {
         const container = document.getElementById('keywordSuggestions');
         if (!container) return;
-        
+
         container.innerHTML = '';
+        keywordFullTitle = title || '';
+        selectedKeywords = [];
         const keywords = generateKeywordSuggestions(title);
-        
+
         if (keywords.length === 0) return;
-        
+
         keywords.forEach(kw => {
             const badge = document.createElement('div');
             badge.className = 'keyword-badge';
             badge.textContent = kw;
+            badge.dataset.keyword = kw;
             badge.addEventListener('click', () => {
-                dom.prodName.value = kw;
+                const idx = selectedKeywords.indexOf(kw);
+                if (idx === -1) {
+                    selectedKeywords.push(kw);
+                } else {
+                    selectedKeywords.splice(idx, 1);
+                }
+                dom.prodName.value = selectedKeywords.length > 0 ? selectedKeywords.join(' ') : keywordFullTitle;
+                syncKeywordBadges();
                 updateSubmitButton();
                 haptic(20); // Small haptic tap
             });
